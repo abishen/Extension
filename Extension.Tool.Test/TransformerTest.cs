@@ -17,24 +17,10 @@ public class TransformerTest
             LastName = "Dhayanandan"
         };
 
-        var actual = _transformer.Transform<PersonDto, Person>(personDto);
+        Person actual = _transformer.Transform<PersonDto, Person>(personDto);
         Assert.That(actual, Is.Not.Null);
         Assert.That(actual.Name, Is.EqualTo("Dillon"));
         Assert.That(actual.Age, Is.EqualTo(18));
     }
 
-}
-
-public class PersonDto
-{
-    public string? Name { get; set; }
-    public int Age { get; set; }
-    public string? LastName { get; set; }
-}
-
-public class Person
-{
-    public string? Name { get; set; }
-    public int Age { get; set; }
-    public string? LastName { get; set; }
 }
