@@ -27,13 +27,13 @@ public class Transfomer : ITransformer
             PropertyInfo[] destProps = typeof(TDestination)
                 .GetProperties();
 
-            foreach (var sourceProp in sourceProps)
+            foreach (PropertyInfo sourceProp in sourceProps)
             {
                 PropertyInfo? destProp = destProps.
                     FirstOrDefault(x => x.Name == sourceProp.Name);
                 if (destProp != null && destProp.CanWrite)
                 {
-                    var sourceValue = sourceProp.GetValue(source);
+                    object? sourceValue = sourceProp.GetValue(source);
                     
                     if (sourceValue == null)
                     {
@@ -47,7 +47,7 @@ public class Transfomer : ITransformer
                     else if (!IsPrimitiveType(sourceProp.PropertyType) && !IsPrimitiveType(destProp.PropertyType))
                     {
                         // Both complex types - recursively transform
-                        var result = TransformNested(sourceProp.PropertyType, destProp.PropertyType, sourceValue);
+                        object? result = TransformNested(sourceProp.PropertyType, destProp.PropertyType, sourceValue);
                         destProp.SetValue(destination, result);
                     }
                 }
@@ -63,8 +63,8 @@ public class Transfomer : ITransformer
 
     private object? TransformNested(Type sourceType, Type destType, object sourceValue)
     {
-        var method = GetType().GetMethod("Transform", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
-        var genericMethod = method?.MakeGenericMethod(sourceType, destType);
+        MethodInfo? method = GetType().GetMethod("Transform", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+        MethodInfo? genericMethod = method?.MakeGenericMethod(sourceType, destType);
         return genericMethod?.Invoke(this, new[] { sourceValue });
     }
 
