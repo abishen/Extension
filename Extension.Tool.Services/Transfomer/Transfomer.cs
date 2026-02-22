@@ -16,26 +16,33 @@ public class Transfomer : ITransformer
         {
             return ((Func<TSource,TDestination>)mapFunc)(source);
         }
-        
-        TDestination destination = new TDestination();
 
-        PropertyInfo [] sourceProps = typeof(TSource)
-            .GetProperties();
-
-        PropertyInfo[] destProps = typeof(TDestination)
-            .GetProperties();
-
-        foreach (var sourceProp in sourceProps)
+        try
         {
-            PropertyInfo? destProp = destProps.
-                FirstOrDefault(x => x.Name == sourceProp.Name &&
-                                    x.PropertyType == sourceProp.PropertyType);
-            if (destProp != null)
-            {
-                destProp.SetValue(destination,sourceProp.GetValue(source));
-            }
-        }
+            TDestination destination = new TDestination();
 
-        return destination;
+            PropertyInfo [] sourceProps = typeof(TSource)
+                .GetProperties();
+
+            PropertyInfo[] destProps = typeof(TDestination)
+                .GetProperties();
+
+            foreach (var sourceProp in sourceProps)
+            {
+                PropertyInfo? destProp = destProps.
+                    FirstOrDefault(x => x.Name == sourceProp.Name &&
+                                        x.PropertyType == sourceProp.PropertyType);
+                if (destProp != null)
+                {
+                    destProp.SetValue(destination,sourceProp.GetValue(source));
+                }
+            }
+
+            return destination;
+        }
+        catch (Exception ex)
+        {
+            throw new TransformationException("An error occurred during transformation.", ex);
+        }
     }
 }
