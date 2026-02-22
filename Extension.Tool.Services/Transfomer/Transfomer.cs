@@ -40,6 +40,10 @@ public class Transfomer : ITransformer
 
             return destination;
         }
+        catch (TransformationException)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             throw new TransformationException("An error occurred during transformation.", ex);
