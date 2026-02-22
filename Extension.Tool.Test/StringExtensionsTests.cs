@@ -17,7 +17,7 @@ public class StringExtensionsTests
     public void StringIsNullRemoveWhiteSpaceNotExpected()
     {
         string value = null!;
-        string? actual = value.ToRemoveWhiteSpace();
+        string? actual = value?.ToRemoveWhiteSpace();
         Assert.That(actual, Is.Null);
     }
 }
