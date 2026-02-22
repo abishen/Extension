@@ -30,11 +30,26 @@ public class Transfomer : ITransformer
             foreach (var sourceProp in sourceProps)
             {
                 PropertyInfo? destProp = destProps.
-                    FirstOrDefault(x => x.Name == sourceProp.Name &&
-                                        x.PropertyType == sourceProp.PropertyType);
-                if (destProp != null)
+                    FirstOrDefault(x => x.Name == sourceProp.Name);
+                if (destProp != null && destProp.CanWrite)
                 {
-                    destProp.SetValue(destination,sourceProp.GetValue(source));
+                    var sourceValue = sourceProp.GetValue(source);
+                    
+                    if (sourceValue == null)
+                    {
+                        destProp.SetValue(destination, null);
+                    }
+                    else if (sourceProp.PropertyType == destProp.PropertyType)
+                    {
+                        // Same type - direct assignment
+                        destProp.SetValue(destination, sourceValue);
+                    }
+                    else if (!IsPrimitiveType(sourceProp.PropertyType) && !IsPrimitiveType(destProp.PropertyType))
+                    {
+                        // Both complex types - recursively transform
+                        var result = TransformNested(sourceProp.PropertyType, destProp.PropertyType, sourceValue);
+                        destProp.SetValue(destination, result);
+                    }
                 }
             }
 
@@ -44,5 +59,22 @@ public class Transfomer : ITransformer
         {
             throw new TransformationException("An error occurred during transformation.", ex);
         }
+    }
+
+    private object? TransformNested(Type sourceType, Type destType, object sourceValue)
+    {
+        var method = GetType().GetMethod("Transform", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+        var genericMethod = method?.MakeGenericMethod(sourceType, destType);
+        return genericMethod?.Invoke(this, new[] { sourceValue });
+    }
+
+    private bool IsPrimitiveType(Type type)
+    {
+        return type.IsPrimitive ||
+               type == typeof(string) ||
+               type == typeof(decimal) ||
+               type == typeof(DateTime) ||
+               type == typeof(Guid) ||
+               type.IsValueType;
     }
 }
