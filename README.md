@@ -2,6 +2,10 @@
 
 ## Projects
 
+### Requirement
+- [.NET 10.0](https://dotnet.microsoft.com/download/dotnet/10.0) or later
+- [NUnit](https://nunit.org/) testing framework for unit tests
+
 ### Extension.Tool.Services (Infrastructure)
 
 **Purpose:** Provides core utility services and extension methods for the Extension.Tool solution.
