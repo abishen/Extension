@@ -11,14 +11,14 @@ public class Transfomer : ITransformer
     }
     public TDestination Transform<TSource, TDestination>(TSource source) where TDestination : new()
     {
-        if (_transformerConfig._customTransformers
-            .TryGetValue((typeof(TSource), typeof(TDestination)), out var mapFunc))
-        {
-            return ((Func<TSource,TDestination>)mapFunc)(source);
-        }
-
         try
         {
+            if (_transformerConfig._customTransformers
+                .TryGetValue((typeof(TSource), typeof(TDestination)), out var mapFunc))
+            {
+                return ((Func<TSource,TDestination>)mapFunc)(source);
+            }
+
             TDestination destination = new TDestination();
 
             PropertyInfo [] sourceProps = typeof(TSource)

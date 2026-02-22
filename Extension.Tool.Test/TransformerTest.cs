@@ -23,4 +23,18 @@ public class TransformerTest
         Assert.That(actual.Age, Is.EqualTo(18));
     }
 
+    [Test]
+    public void Transform_CustomTransformerThrows_WrapsInTransformationException()
+    {
+        var config = new TransformerConfig();
+        config.CreateTransformer<PersonDto, Person>(_ => throw new InvalidOperationException("custom error"));
+        _transformer = new Transfomer(config);
+
+        var personDto = new PersonDto { Name = "Test", Age = 1, LastName = "User" };
+
+        var ex = Assert.Throws<TransformationException>(() =>
+            _transformer.Transform<PersonDto, Person>(personDto));
+        Assert.That(ex!.InnerException, Is.TypeOf<InvalidOperationException>());
+    }
+
 }
